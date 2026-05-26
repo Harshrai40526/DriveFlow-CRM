@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSR Motors CRM - Premium Dealer Lead Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Bespoke Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">H</div>
+        <div class="logo-text">HSR Motors</div>
+        <span class="logo-badge">PRO</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">CORE APPLICATION</span>
+        
+        <div class="nav-item active" data-target="dashboard" id="nav-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </div>
+        
+        <div class="nav-item" data-target="leads" id="nav-leads">
+          <i data-lucide="users"></i>
+          <span>Lead Directory</span>
+          <span class="nav-badge" id="sidebar-leads-count">0</span>
+        </div>
+        
+        <div class="nav-item" data-target="details" id="nav-details">
+          <i data-lucide="user-check"></i>
+          <span>Lead Details</span>
+        </div>
+        
+        <div class="nav-item" data-target="management" id="nav-management">
+          <i data-lucide="kanban-square"></i>
+          <span>Pipeline & Team</span>
+        </div>
+
+        <span class="nav-section-title">INTELLIGENCE & SETTINGS</span>
+        
+        <div class="nav-item disabled-nav" style="opacity: 0.5; pointer-events: none;">
+          <i data-lucide="sparkles"></i>
+          <span>AI Lead Scoring</span>
+        </div>
+        <div class="nav-item disabled-nav" style="opacity: 0.5; pointer-events: none;">
+          <i data-lucide="message-square-code"></i>
+          <span>WhatsApp Rules</span>
+        </div>
+      </nav>
+
+      <!-- Salesperson Switcher Footer -->
+      <div class="sidebar-footer">
+        <div class="salesperson-switcher" id="userSwitcherBtn">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" alt="Sales Agent" class="switcher-avatar" id="currentSalespersonAvatar">
+          <div class="switcher-info">
+            <div class="switcher-name" id="currentSalespersonName">Sophia Chen</div>
+            <div class="switcher-role" id="currentSalespersonRole">Senior Consultant</div>
+          </div>
+          <i data-lucide="chevrons-up-down" class="switcher-chevron"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport Area -->
+    <main class="main-viewport">
+      
+      <!-- Top Navbar -->
+      <header class="navbar">
+        <div class="navbar-left">
+          <div class="page-title-container">
+            <h1 class="page-title" id="mainPageTitle">Dealer Overview</h1>
+            <span class="page-subtitle" id="mainPageSubtitle">Performance insights, hot leads, and automotive sales pipelines</span>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <!-- Universal Search Bar -->
+          <div class="search-bar-wrapper">
+            <i data-lucide="search"></i>
+            <input type="text" placeholder="Search customer, vehicle or source..." class="global-search" id="globalSearchInput">
+          </div>
+
+          <!-- Notification Bell -->
+          <button class="nav-icon-btn has-updates" id="notificationBtn" title="View Notifications">
+            <i data-lucide="bell"></i>
+          </button>
+
+          <!-- Add Lead Quick Action -->
+          <button class="btn-quick-lead" id="quickAddLeadBtn">
+            <i data-lucide="plus-circle"></i>
+            <span>Add New Lead</span>
+          </button>
+        </div>
+
+        <!-- Notification Panel (Toggled by Bell) -->
+        <div class="notification-dropdown" id="notificationDropdown">
+          <div class="notification-header">
+            <h4>Alert Center</h4>
+            <button class="btn-clear-notifications" id="clearNotificationsBtn">Mark all as read</button>
+          </div>
+          <div class="notification-list" id="notificationList">
+            <!-- Dynamically populated notifications -->
+          </div>
+        </div>
+      </header>
+
+      <!-- App Content Canvas -->
+      <div class="app-content">
+
+        <!-- ============================================== -->
+        <!-- SCREEN 4: DASHBOARD SCREEN (DEFAULT VIEW)     -->
+        <!-- ============================================== -->
+        <section id="screen-dashboard" class="screen-container active">
+          
+          <!-- KPI Cards Grid -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-left">
+                <span class="kpi-label">Active Sales Leads</span>
+                <span class="kpi-value" id="kpi-total-leads">0</span>
+                <span class="kpi-trend up" id="kpi-total-leads-trend">
+                  <i data-lucide="arrow-up-right"></i> +12.4% vs last week
+                </span>
+              </div>
+              <div class="kpi-icon-box blue">
+                <i data-lucide="users-2"></i>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-left">
+                <span class="kpi-label">Converted Sales</span>
+                <span class="kpi-value" id="kpi-converted-leads">0</span>
+                <span class="kpi-trend up" id="kpi-converted-trend">
+                  <i data-lucide="arrow-up-right"></i> +8.2% vs last week
+                </span>
+              </div>
+              <div class="kpi-icon-box green">
+                <i data-lucide="award"></i>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-left">
+                <span class="kpi-label">Pending Interaction</span>
+                <span class="kpi-value" id="kpi-pending-leads">0</span>
+                <span class="kpi-trend down" id="kpi-pending-trend">
+                  <i data-lucide="clock"></i> Action needed
+                </span>
+              </div>
+              <div class="kpi-icon-box yellow">
+                <i data-lucide="alert-circle"></i>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-left">
+                <span class="kpi-label">Pipeline Value (Est)</span>
+                <span class="kpi-value" id="kpi-revenue">0</span>
+                <span class="kpi-trend up" id="kpi-revenue-trend">
+                  <i data-lucide="arrow-up-right"></i> High intent leads
+                </span>
+              </div>
+              <div class="kpi-icon-box purple">
+                <i data-lucide="dollar-sign"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Layout Grid (Main Line & Doughnut) -->
+          <div class="charts-grid-main">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="trending-up"></i> Lead Acquisition & Conversions
+                </h3>
+              </div>
+              <div class="chart-height-lg">
+                <canvas id="conversionChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="pie-chart"></i> Lead Channel Source
+                </h3>
+              </div>
+              <div class="chart-height-lg">
+                <canvas id="leadSourceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Layout Grid (Secondary Team Workload & Performance) -->
+          <div class="charts-grid-secondary">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="bar-chart-3"></i> Monthly Deal Closures
+                </h3>
+              </div>
+              <div class="chart-height-sm">
+                <canvas id="dealsPerformanceChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="line-chart"></i> Channel Quality Index (AI Rating)
+                </h3>
+              </div>
+              <div class="chart-height-sm">
+                <canvas id="channelQualityChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Lists Grid (Leaderboard & Activities) -->
+          <div class="dashboard-lists-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="crown"></i> Sales Leaderboard
+                </h3>
+              </div>
+              <div class="team-performance-list" id="salespersonLeaderboardList">
+                <!-- Dynamically generated performance ranks -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="activity"></i> Dealership Live Feed
+                </h3>
+              </div>
+              <div class="recent-activity-list" id="dashboardActivityList">
+                <!-- Dynamically generated logs -->
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 1: LEAD LISTING SCREEN                  -->
+        <!-- ============================================== -->
+        <section id="screen-leads" class="screen-container">
+          
+          <div class="table-controls-row">
+            <!-- Filter Status Badges -->
+            <div class="filter-badge-group">
+              <button class="filter-btn active" data-filter="all">
+                All Leads <span class="filter-count-badge" id="filter-count-all">0</span>
+              </button>
+              <button class="filter-btn" data-filter="new">
+                New <span class="filter-count-badge" id="filter-count-new">0</span>
+              </button>
+              <button class="filter-btn" data-filter="contacted">
+                Contacted <span class="filter-count-badge" id="filter-count-contacted">0</span>
+              </button>
+              <button class="filter-btn" data-filter="interested">
+                Interested <span class="filter-count-badge" id="filter-count-interested">0</span>
+              </button>
+              <button class="filter-btn" data-filter="not-interested">
+                Not Interested <span class="filter-count-badge" id="filter-count-not-interested">0</span>
+              </button>
+              <button class="filter-btn hot-filter" data-filter="hot">
+                🔥 Hot Leads <span class="filter-count-badge" id="filter-count-hot">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Listing Content Table -->
+          <div class="card listing-card">
+            <div class="lead-table-container">
+              <table class="crm-table" id="leadsTable">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Interested Car</th>
+                    <th>Lead Source</th>
+                    <th>Assigned Sales</th>
+                    <th>Status</th>
+                    <th>Last Contacted</th>
+                    <th style="width: 120px;">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leadsTableBody">
+                  <!-- Dynamically populated table body -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Paginator -->
+            <div class="pagination-container">
+              <span class="pagination-text" id="paginationInfo">Showing 1 to 8 of 24 entries</span>
+              <div class="pagination-controls" id="paginationControls">
+                <!-- Page buttons -->
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 2: LEAD DETAILS SCREEN                  -->
+        <!-- ============================================== -->
+        <section id="screen-details" class="screen-container">
+          
+          <div class="details-view-grid" id="detailsViewContainer">
+            <!-- Left Side Column: Profile Card & Quick Meta -->
+            <div class="details-left-pane">
+              <div class="card details-profile-card">
+                
+                <div class="avatar-large-container">
+                  <div class="avatar-large" id="detAvatar">JD</div>
+                  <span class="hot-badge-details" id="detHotBadge" style="display: none;">
+                    <i data-lucide="flame"></i> HOT
+                  </span>
+                </div>
+
+                <h2 class="details-name" id="detName">Select a Lead</h2>
+                
+                <div class="details-source-badge-wrap" id="detSourceBadge">
+                  <!-- Source content dynamically set -->
+                </div>
+
+                <!-- Call CTAs -->
+                <div class="cta-button-row">
+                  <button class="btn-cta call" id="detCallBtn" disabled>
+                    <i data-lucide="phone"></i>
+                    <span>Log Call</span>
+                  </button>
+                  <button class="btn-cta whatsapp" id="detWhatsappBtn" disabled>
+                    <i data-lucide="message-square"></i>
+                    <span>WhatsApp</span>
+                  </button>
+                </div>
+
+                <!-- Metadata Details -->
+                <div class="profile-meta-list">
+                  <div class="meta-item">
+                    <span class="meta-label">Phone Number</span>
+                    <span class="meta-value" id="detPhone">—</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Interested Vehicle</span>
+                    <span class="meta-value highlight-car" id="detVehicle">—</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Total Allocated Budget</span>
+                    <span class="meta-value budget" id="detBudget">—</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Lead Status</span>
+                    <div id="detStatusSection">
+                      <span class="status-badge new">Select Lead</span>
+                    </div>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Assigned Sales Expert</span>
+                    <select class="form-group" id="detSalespersonSelect" style="width: 100%; margin: 4px 0 0 0;" disabled>
+                      <!-- Options dynamic -->
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side Column: Tabs, Timeline & Actions -->
+            <div class="details-right-pane">
+              <!-- Navigation Tab Links -->
+              <div class="details-tabs-nav">
+                <span class="details-tab-link active" data-tab="activity">Timeline & Interaction</span>
+                <span class="details-tab-link" data-tab="notes">Collaboration Notes</span>
+              </div>
+
+              <!-- Content Tab Panels wrapper -->
+              <div class="details-panes-wrapper">
+                
+                <!-- Main Interaction (Timeline / Notes List) -->
+                <div class="notes-timeline-container">
+                  
+                  <!-- Note Input Form (Shows in Notes Tab) -->
+                  <div class="card add-note-box" id="detNoteInputCard" style="display: none;">
+                    <textarea placeholder="Write a collaborative salesperson note (e.g. Needs financing quote on Model E-Tron by tomorrow)..." id="newNoteTextArea"></textarea>
+                    <div class="note-actions-row">
+                      <button class="btn-save-note" id="saveNoteBtn">
+                        <i data-lucide="plus"></i> Add Note
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic Timeline/Notes Area -->
+                  <div class="card" style="padding: 24px;">
+                    <div class="card-header" style="margin-bottom: 20px;">
+                      <h4 class="card-title" id="paneCardTitle">
+                        <i data-lucide="clock"></i> Timeline History
+                      </h4>
+                    </div>
+                    <div class="recent-activity-list" id="detailsActivePaneList">
+                      <!-- Render events/notes dynamically here -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Side Actions Checklist (AI recommendation + Test drive schedule) -->
+                <div class="checklist-scheduler-column">
+                  
+                  <!-- AI Recommendation Smart Card -->
+                  <div class="card ai-recommendation-card">
+                    <span class="ai-badge">
+                      <i data-lucide="sparkles"></i> AI Suggestion Engine
+                    </span>
+                    <div class="ai-content" id="detAiRecommendation">
+                      Select an active customer lead from the Lead Directory directory to generate real-time automotive purchase intent scoring and sales recommendations.
+                    </div>
+                    <div class="ai-score-row">
+                      <div class="ai-radial-progress" id="detAiProgressCircle" style="--progress: 0%;">
+                        <span class="ai-progress-text" id="detAiScoreText">0%</span>
+                      </div>
+                      <div class="ai-score-label">
+                        <span class="ai-score-heading">AI Purchase Intent</span>
+                        <span class="ai-score-sub" id="detAiIntentText">Awaiting input...</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Test Drive Checklist & Calendar Schedule Button -->
+                  <div class="card">
+                    <div class="card-header">
+                      <h4 class="card-title">
+                        <i data-lucide="calendar"></i> Next Milestones
+                      </h4>
+                    </div>
+                    <div class="checklist-items-wrap" id="detMilestonesChecklist">
+                      <!-- Checklists dynamic -->
+                    </div>
+                    <button class="btn-scheduler-cta" id="detScheduleTestDriveBtn" disabled>
+                      <i data-lucide="car"></i>
+                      <span>Schedule Test Drive</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SCREEN 3: LEAD MANAGEMENT & PIPELINE          -->
+        <!-- ============================================== -->
+        <section id="screen-management" class="screen-container">
+          
+          <!-- Duplicate Lead Detection Banner Alert -->
+          <div class="duplicate-lead-banner" id="duplicateLeadBanner" style="display: none;">
+            <div class="duplicate-banner-left">
+              <i data-lucide="alert-triangle"></i>
+              <span id="duplicateLeadMessage">Attention: Duplicate sales entries detected in CRM for customer Johnathan Doe!</span>
+            </div>
+            <button class="btn-merge-resolve" id="mergeLeadsBtn">Quick Merge Accounts</button>
+          </div>
+
+          <!-- Team Workload & Distribution Header row -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+            
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h4 class="card-title" style="font-size: 14px; text-transform: uppercase; color: var(--text-muted);">
+                  <i data-lucide="shield-alert"></i> Team System Load
+                </h4>
+              </div>
+              <div id="teamWorkloadProgressBars">
+                <!-- Dynamically filled with sales workload meters -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h4 class="card-title" style="font-size: 14px; text-transform: uppercase; color: var(--text-muted);">
+                  <i data-lucide="shuffle"></i> Lead Routing Rules
+                </h4>
+              </div>
+              <div class="automation-controls-list" style="gap: 10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                  <span>Auto-distribution</span>
+                  <span style="font-weight:600; color:#10b981;">Active (Round Robin)</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                  <span>Channel weights</span>
+                  <span style="font-weight:600; color:var(--primary);">AI Weighted Load</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lead Distribution Analytics -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h4 class="card-title" style="font-size: 14px; text-transform: uppercase; color: var(--text-muted);">
+                  <i data-lucide="workflow"></i> Active CRM Automations
+                </h4>
+              </div>
+              <div class="automation-controls-list" style="gap: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="font-size: 13px; font-weight: 500;">Instant WhatsApp Greeting</span>
+                  <label class="switch-control">
+                    <input type="checkbox" id="toggleAutoWelcome" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: justify-content-between; justify-content: space-between;">
+                  <span style="font-size: 13px; font-weight: 500;">Predictive AI scoring</span>
+                  <label class="switch-control">
+                    <input type="checkbox" id="toggleAiScoring" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Drag and Drop Kanban Pipeline -->
+          <div class="card" style="padding: 24px; margin-bottom: 32px;">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="layout-grid"></i> Visual Dealership Pipeline
+              </h3>
+              <span style="font-size: 12px; color: var(--text-muted);">
+                Drag and drop lead cards below to instantly transition sales process status in real-time
+              </span>
+            </div>
+
+            <div class="pipeline-scroll-container">
+              <div class="kanban-board">
+                <!-- NEW Column -->
+                <div class="kanban-column" id="kanban-col-new" data-status="New">
+                  <div class="kanban-column-header">
+                    <div class="kanban-column-title-wrap">
+                      <span class="kanban-column-title">New Leads</span>
+                      <span class="kanban-count-tag" id="kbc-new">0</span>
+                    </div>
+                  </div>
+                  <div class="kanban-column-body" id="kbody-new">
+                    <!-- Cards -->
+                  </div>
+                </div>
+
+                <!-- CONTACTED Column -->
+                <div class="kanban-column" id="kanban-col-contacted" data-status="Contacted">
+                  <div class="kanban-column-header">
+                    <div class="kanban-column-title-wrap">
+                      <span class="kanban-column-title">Contacted</span>
+                      <span class="kanban-count-tag" id="kbc-contacted">0</span>
+                    </div>
+                  </div>
+                  <div class="kanban-column-body" id="kbody-contacted">
+                    <!-- Cards -->
+                  </div>
+                </div>
+
+                <!-- INTERESTED Column -->
+                <div class="kanban-column" id="kanban-col-interested" data-status="Interested">
+                  <div class="kanban-column-header">
+                    <div class="kanban-column-title-wrap">
+                      <span class="kanban-column-title">Interested</span>
+                      <span class="kanban-count-tag" id="kbc-interested">0</span>
+                    </div>
+                  </div>
+                  <div class="kanban-column-body" id="kbody-interested">
+                    <!-- Cards -->
+                  </div>
+                </div>
+
+                <!-- NOT INTERESTED Column -->
+                <div class="kanban-column" id="kanban-col-not-interested" data-status="Not Interested">
+                  <div class="kanban-column-header">
+                    <div class="kanban-column-title-wrap">
+                      <span class="kanban-column-title">Not Interested</span>
+                      <span class="kanban-count-tag" id="kbc-not-interested">0</span>
+                    </div>
+                  </div>
+                  <div class="kanban-column-body" id="kbody-not-interested">
+                    <!-- Cards -->
+                  </div>
+                </div>
+
+                <!-- CONVERTED Column -->
+                <div class="kanban-column" id="kanban-col-converted" data-status="Converted">
+                  <div class="kanban-column-header">
+                    <div class="kanban-column-title-wrap">
+                      <span class="kanban-column-title">Converted Deal</span>
+                      <span class="kanban-count-tag" id="kbc-converted">0</span>
+                    </div>
+                  </div>
+                  <div class="kanban-column-body" id="kbody-converted">
+                    <!-- Cards -->
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Management Panel: System Settings and Live Automations -->
+          <div class="mgmt-bottom-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="sliders"></i> Automation Workflow Management
+                </h3>
+              </div>
+              <div class="automation-controls-list">
+                <div class="automation-item">
+                  <div class="automation-info">
+                    <span class="automation-name">Duplicate Leads Merge Engine</span>
+                    <span class="automation-desc">Periodically analyzes customer phone numbers and names, merging duplicates into single timelines.</span>
+                  </div>
+                  <label class="switch-control">
+                    <input type="checkbox" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="automation-item">
+                  <div class="automation-info">
+                    <span class="automation-name">AI Predictive Purchase Modeling</span>
+                    <span class="automation-desc">Assigns intent rating, APR recommendation thresholds and conversion pathways using model trends.</span>
+                  </div>
+                  <label class="switch-control">
+                    <input type="checkbox" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="automation-item">
+                  <div class="automation-info">
+                    <span class="automation-name">Real-Time Team Lead Re-routing</span>
+                    <span class="automation-desc">Automatically reassigns leads that have been inactive for more than 48 hours to other active consultants.</span>
+                  </div>
+                  <label class="switch-control">
+                    <input type="checkbox" id="toggleReassign">
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Smart Reminder & Calendar alert card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i data-lucide="alarm-clock"></i> Sales Consultant Smart Reminders
+                </h3>
+              </div>
+              <div class="automation-controls-list" style="gap: 12px;" id="smartRemindersList">
+                <!-- Smart Reminders loaded here -->
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: ADD NEW CUSTOMER LEAD                   -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="addLeadModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Sales Prospect Lead</h3>
+        <button class="btn-close-modal" id="closeAddLeadModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addLeadForm">
+          <div class="form-group">
+            <label for="leadName">Full Name</label>
+            <input type="text" id="leadName" placeholder="e.g. Johnathan Doe" required>
+          </div>
+          
+          <div class="form-group-grid">
+            <div class="form-group">
+              <label for="leadPhone">Phone Number</label>
+              <input type="tel" id="leadPhone" placeholder="e.g. +1 (555) 382-9382" required>
+            </div>
+            <div class="form-group">
+              <label for="leadSource">Lead Acquisition Channel</label>
+              <select id="leadSource" required>
+                <option value="Website">Website Form</option>
+                <option value="Facebook">Facebook Lead Ads</option>
+                <option value="Google Ads">Google Ads Campaign</option>
+                <option value="Offline Event">Offline Auto Expo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group-grid">
+            <div class="form-group">
+              <label for="leadVehicle">Model of Interest</label>
+              <select id="leadVehicle" required>
+                <option value="HSR Model E-Tron GT">HSR Model E-Tron GT</option>
+                <option value="HSR Horizon SUV EV">HSR Horizon SUV EV</option>
+                <option value="HSR Roadster Speedstar">HSR Roadster Speedstar</option>
+                <option value="HSR Range Cruiser PHEV">HSR Range Cruiser PHEV</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="leadBudget">Allocated Budget ($)</label>
+              <input type="number" id="leadBudget" placeholder="e.g. 75000" min="10000" step="5000" required>
+            </div>
+          </div>
+
+          <div class="form-group-grid">
+            <div class="form-group">
+              <label for="leadSalesperson">Assign Sales Expert</label>
+              <select id="leadSalesperson" required>
+                <!-- Options populated by JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="leadStatus">Initial Status</label>
+              <select id="leadStatus" required>
+                <option value="New">New Prospect</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Interested">Interested / In-negotiation</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelAddLeadBtn">Cancel</button>
+        <button class="btn-primary" id="saveLeadBtn" type="submit" form="addLeadForm">Save Lead Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: SCHEDULE TEST DRIVE EVENT              -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="scheduleTestDriveModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title">Schedule Customer Test Drive</h3>
+        <button class="btn-close-modal" id="closeTestDriveModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="testDriveForm">
+          <div class="form-group">
+            <label for="tdCustomer">Customer Name</label>
+            <input type="text" id="tdCustomer" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+          </div>
+          
+          <div class="form-group">
+            <label for="tdCar">Automotive Model Selected</label>
+            <input type="text" id="tdCar" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+          </div>
+
+          <div class="form-group-grid">
+            <div class="form-group">
+              <label for="tdDate">Interaction Date</label>
+              <input type="date" id="tdDate" required>
+            </div>
+            <div class="form-group">
+              <label for="tdTime">Start Time</label>
+              <input type="time" id="tdTime" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="tdNotes">Test Drive Preparation Notes</label>
+            <textarea id="tdNotes" rows="2" placeholder="e.g. Pre-wash vehicle, charge batteries to 100%, and prepare trade-in checklist..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelTestDriveBtn">Discard</button>
+        <button class="btn-primary" id="confirmTestDriveBtn" type="submit" form="testDriveForm">Book Slot & Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: SIMULATE WHATSAPP OUTBOX               -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="whatsappSimModal">
+    <div class="modal-window" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title">WhatsApp CRM Outreach</h3>
+        <button class="btn-close-modal" id="closeWhatsAppModalBtn">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 16px;">
+        <div class="whatsapp-simulation-box">
+          <div class="whatsapp-sim-header">
+            <div class="whatsapp-sim-avatar" id="waAvatar">JD</div>
+            <div class="whatsapp-sim-title-wrap">
+              <span class="whatsapp-sim-title" id="waName">Johnathan Doe</span>
+              <span class="whatsapp-sim-status">online</span>
+            </div>
+          </div>
+          <div class="whatsapp-sim-body" id="waHistoryContainer">
+            <!-- Simulated bubbles -->
+          </div>
+          <div class="whatsapp-sim-input-row">
+            <input type="text" placeholder="Type quick reply..." class="whatsapp-sim-input" id="waMessageInput">
+            <button class="whatsapp-sim-send-btn" id="waSendBtn">
+              <i data-lucide="send" style="width: 16px; height: 16px; color: white;"></i>
+            </button>
+          </div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+          <strong>CRM Intelligence:</strong> Sending this outbound message will auto-transition this lead's status to <em>"Contacted"</em> in HSR Motors CRM and register an outbound WhatsApp log in the timeline.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="closeWhatsAppFooterBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bespoke JavaScript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
